@@ -20,7 +20,11 @@ export const AdminDashboardPage: React.FC = () => {
     details: Array<{ label: string; value: string }>;
   } | null>(null);
 
-  const activeNav = ADMIN_NAV_ITEMS.find((i) => i.id === activeSection) ?? ADMIN_NAV_ITEMS[0];
+  const activeNav = ADMIN_NAV_ITEMS.find((i) => i.id === activeSection) ?? {
+    id: 'dashboard' as const,
+    label: 'Dashboard',
+    group: 'Operations' as const,
+  };
 
   const groups: Array<'Operations' | 'Fleet & Compliance' | 'Finance & Governance'> = [
     'Operations',

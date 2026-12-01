@@ -26,10 +26,21 @@ import {
 } from '../../data/demoData';
 import {
   calculateDemoQuoteEstimate,
+  createLocalEnquiryPreview,
   filterVehicles,
   formatMWK,
+  getLocalTodayIsoDate,
+  validateEnquiryForm,
 } from '../../services/fleetService';
-import type { EnquiryFormValues, Vehicle, VehicleCategory } from '../../types/domain';
+import type {
+  EnquiryFormValues,
+  EnquiryServiceType,
+  EnquirySubmissionPreview,
+  EnquiryValidationErrors,
+  Vehicle,
+  VehicleCategory,
+  VehicleTransmissionFilter,
+} from '../../types/domain';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { DemoNoticeBanner } from '../../components/ui/DemoNoticeBanner';
@@ -56,7 +67,8 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<VehicleCategory | 'All'>('All');
   const [selectedHub, setSelectedHub] = useState<string>('All');
-  const [selectedTransmission, setSelectedTransmission] = useState<'All' | 'Automatic' | 'Manual'>('All');
+  const [selectedTransmission, setSelectedTransmission] =
+    useState<VehicleTransmissionFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Interactive Vehicle Detail & Quote Estimator Modal
@@ -64,7 +76,9 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
   const [quoteDays, setQuoteDays] = useState(3);
   const [quoteChauffeur, setQuoteChauffeur] = useState(true);
 
-  // Enquiry Form State
+  const todayIso = useMemo(() => getLocalTodayIsoDate(), []);
+
+  // Enquiry Form State (Frontend Prototype Only)
   const [enquiry, setEnquiry] = useState<EnquiryFormValues>({
     fullName: '',
     organization: '',
@@ -77,8 +91,8 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
     returnDate: '2026-12-09',
     notes: '',
   });
-  const [formErrors, setFormErrors] = useState<Partial<Record<keyof EnquiryFormValues, string>>>({});
-  const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+  const [formErrors, setFormErrors] = useState<EnquiryValidationErrors>({});
+  const [enquiryPreview, setEnquiryPreview] = useState<EnquirySubmissionPreview | null>(null);
 
   const filteredVehicles = useMemo(
     () =>
@@ -102,6 +116,19 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const updateEnquiryField = <K extends keyof EnquiryFormValues>(
+    field: K,
+    value: EnquiryFormValues[K]
+  ) => {
+    setEnquiry((prev) => ({ ...prev, [field]: value }));
+    setFormErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const prefillEnquiryFromVehicle = (v: Vehicle) => {
     setEnquiry((prev) => ({
       ...prev,
@@ -111,27 +138,18 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
         quoteChauffeur ? 'with chauffeur' : 'self-drive'
       } — prototype demonstration).`,
     }));
+    setFormErrors({});
     setActiveVehicle(null);
-    setEnquirySubmitted(false);
+    setEnquiryPreview(null);
     scrollToSection('enquiry');
   };
 
   const handleEnquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const errors: Partial<Record<keyof EnquiryFormValues, string>> = {};
-    if (!enquiry.fullName.trim()) errors.fullName = 'Please enter your full name.';
-    if (!enquiry.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enquiry.email)) {
-      errors.email = 'Please provide a valid email address.';
-    }
-    if (!enquiry.phone.trim() || enquiry.phone.trim().length < 7) {
-      errors.phone = 'Please enter a valid contact number.';
-    }
-    if (!enquiry.pickupDate) errors.pickupDate = 'Select a pickup date.';
-    if (!enquiry.returnDate) errors.returnDate = 'Select a return date.';
-
+    const errors = validateEnquiryForm(enquiry, todayIso);
     setFormErrors(errors);
     if (Object.keys(errors).length === 0) {
-      setEnquirySubmitted(true);
+      setEnquiryPreview(createLocalEnquiryPreview(enquiry));
     }
   };
 
@@ -771,43 +789,44 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
 
             <div className="lg:col-span-7">
               <Card>
-                {enquirySubmitted ? (
+                {enquiryPreview ? (
                   <div className="py-6 space-y-4">
                     <div className="flex items-center gap-2.5 text-emerald-700">
                       <CheckCircle2 className="w-6 h-6 shrink-0" />
                       <h3 className="text-lg font-bold text-[#0B1F3A]">
-                        Prototype Enquiry Recorded Locally
+                        Prototype Enquiry Preview Validated ({enquiryPreview.referencePreview})
                       </h3>
                     </div>
                     <p className="text-sm text-slate-600 leading-relaxed">
-                      Thank you, <span className="font-semibold text-slate-900">{enquiry.fullName}</span>.
-                      In a live production release, this request would create a quotation ticket in
-                      the Murheso Operations Dashboard and email a confirmation to{' '}
-                      <span className="font-mono text-slate-800">{enquiry.email}</span>.
+                      Thank you, <span className="font-semibold text-slate-900">{enquiryPreview.values.fullName}</span>.
+                      <span className="font-semibold text-[#0B1F3A]"> No real enquiry has been transmitted or saved</span>{' '}
+                      because this is a frontend design prototype. In production, this payload would create a
+                      quotation ticket and email{' '}
+                      <span className="font-mono text-slate-800">{enquiryPreview.values.email}</span>.
                     </p>
                     <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
                         <span className="text-slate-500 block">Service Type</span>
-                        <span className="font-semibold text-[#0B1F3A]">{enquiry.serviceType}</span>
+                        <span className="font-semibold text-[#0B1F3A]">{enquiryPreview.values.serviceType}</span>
                       </div>
                       <div>
                         <span className="text-slate-500 block">Vehicle Class</span>
-                        <span className="font-semibold text-[#0B1F3A]">{enquiry.vehicleCategory}</span>
+                        <span className="font-semibold text-[#0B1F3A]">{enquiryPreview.values.vehicleCategory}</span>
                       </div>
                       <div>
                         <span className="text-slate-500 block">Pickup Hub</span>
-                        <span className="font-semibold text-[#0B1F3A]">{enquiry.pickupLocation}</span>
+                        <span className="font-semibold text-[#0B1F3A]">{enquiryPreview.values.pickupLocation}</span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Requested Dates</span>
+                        <span className="text-slate-500 block">Requested Dates ({enquiryPreview.durationDays} day{enquiryPreview.durationDays === 1 ? '' : 's'})</span>
                         <span className="font-mono font-semibold text-[#0B1F3A]">
-                          {enquiry.pickupDate} → {enquiry.returnDate}
+                          {enquiryPreview.values.pickupDate} → {enquiryPreview.values.returnDate}
                         </span>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-3 pt-2">
-                      <Button variant="primary" onClick={() => setEnquirySubmitted(false)}>
-                        Submit Another Preview
+                      <Button variant="primary" onClick={() => setEnquiryPreview(null)}>
+                        Edit or Submit Another Preview
                       </Button>
                       <Button variant="outline" onClick={() => onNavigateWorkspace('admin')}>
                         Inspect Admin Quotations View
@@ -824,8 +843,10 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <input
                           id="enq-name"
                           type="text"
+                          required
+                          aria-invalid={Boolean(formErrors.fullName)}
                           value={enquiry.fullName}
-                          onChange={(e) => setEnquiry({ ...enquiry, fullName: e.target.value })}
+                          onChange={(e) => updateEnquiryField('fullName', e.target.value)}
                           placeholder="e.g. Kondwani Phiri"
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         />
@@ -841,7 +862,7 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                           id="enq-org"
                           type="text"
                           value={enquiry.organization}
-                          onChange={(e) => setEnquiry({ ...enquiry, organization: e.target.value })}
+                          onChange={(e) => updateEnquiryField('organization', e.target.value)}
                           placeholder="Company or institution name"
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         />
@@ -856,8 +877,10 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <input
                           id="enq-email"
                           type="email"
+                          required
+                          aria-invalid={Boolean(formErrors.email)}
                           value={enquiry.email}
-                          onChange={(e) => setEnquiry({ ...enquiry, email: e.target.value })}
+                          onChange={(e) => updateEnquiryField('email', e.target.value)}
                           placeholder="name@organization.mw"
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         />
@@ -872,8 +895,10 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <input
                           id="enq-phone"
                           type="tel"
+                          required
+                          aria-invalid={Boolean(formErrors.phone)}
                           value={enquiry.phone}
-                          onChange={(e) => setEnquiry({ ...enquiry, phone: e.target.value })}
+                          onChange={(e) => updateEnquiryField('phone', e.target.value)}
                           placeholder="+265 999 ..."
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         />
@@ -891,16 +916,18 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <select
                           id="enq-service"
                           value={enquiry.serviceType}
-                          onChange={(e) => setEnquiry({ ...enquiry, serviceType: e.target.value })}
+                          onChange={(e) =>
+                            updateEnquiryField('serviceType', e.target.value as EnquiryServiceType)
+                          }
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         >
-                          <option>Airport Transfers</option>
-                          <option>Chauffeur Services</option>
-                          <option>Car &amp; 4x4 Rentals</option>
-                          <option>Pickups &amp; Trucks</option>
-                          <option>Motorcycle Hire</option>
-                          <option>Goods Transportation</option>
-                          <option>Corporate / NGO Framework</option>
+                          <option value="Airport Transfers">Airport Transfers</option>
+                          <option value="Chauffeur Services">Chauffeur Services</option>
+                          <option value="Car & 4x4 Rentals">Car &amp; 4x4 Rentals</option>
+                          <option value="Pickups & Trucks">Pickups &amp; Trucks</option>
+                          <option value="Motorcycle Hire">Motorcycle Hire</option>
+                          <option value="Goods Transportation">Goods Transportation</option>
+                          <option value="Corporate / NGO Framework">Corporate / NGO Framework</option>
                         </select>
                       </div>
                       <div>
@@ -910,14 +937,16 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <select
                           id="enq-cat"
                           value={enquiry.vehicleCategory}
-                          onChange={(e) => setEnquiry({ ...enquiry, vehicleCategory: e.target.value })}
+                          onChange={(e) =>
+                            updateEnquiryField('vehicleCategory', e.target.value as VehicleCategory)
+                          }
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         >
-                          <option>Executive Sedan</option>
-                          <option>4x4 &amp; SUV</option>
-                          <option>Pickup &amp; Truck</option>
-                          <option>Shuttle &amp; Minibus</option>
-                          <option>Motorcycle</option>
+                          <option value="Executive Sedan">Executive Sedan</option>
+                          <option value="4x4 & SUV">4x4 &amp; SUV</option>
+                          <option value="Pickup & Truck">Pickup &amp; Truck</option>
+                          <option value="Shuttle & Minibus">Shuttle &amp; Minibus</option>
+                          <option value="Motorcycle">Motorcycle</option>
                         </select>
                       </div>
                     </div>
@@ -925,12 +954,13 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="sm:col-span-1">
                         <label htmlFor="enq-hub" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                          Pickup Hub
+                          Pickup Hub *
                         </label>
                         <select
                           id="enq-hub"
+                          required
                           value={enquiry.pickupLocation}
-                          onChange={(e) => setEnquiry({ ...enquiry, pickupLocation: e.target.value })}
+                          onChange={(e) => updateEnquiryField('pickupLocation', e.target.value)}
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         >
                           {MALAWI_HUBS.map((hub) => (
@@ -939,6 +969,9 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                             </option>
                           ))}
                         </select>
+                        {formErrors.pickupLocation && (
+                          <p className="mt-1 text-xs text-red-700">{formErrors.pickupLocation}</p>
+                        )}
                       </div>
                       <div>
                         <label htmlFor="enq-start" className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -947,8 +980,11 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <input
                           id="enq-start"
                           type="date"
+                          required
+                          min={todayIso}
+                          aria-invalid={Boolean(formErrors.pickupDate)}
                           value={enquiry.pickupDate}
-                          onChange={(e) => setEnquiry({ ...enquiry, pickupDate: e.target.value })}
+                          onChange={(e) => updateEnquiryField('pickupDate', e.target.value)}
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         />
                         {formErrors.pickupDate && (
@@ -962,8 +998,11 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                         <input
                           id="enq-end"
                           type="date"
+                          required
+                          min={enquiry.pickupDate || todayIso}
+                          aria-invalid={Boolean(formErrors.returnDate)}
                           value={enquiry.returnDate}
-                          onChange={(e) => setEnquiry({ ...enquiry, returnDate: e.target.value })}
+                          onChange={(e) => updateEnquiryField('returnDate', e.target.value)}
                           className="w-full min-h-[42px] px-3.5 py-2 text-sm font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                         />
                         {formErrors.returnDate && (
@@ -979,8 +1018,9 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
                       <textarea
                         id="enq-notes"
                         rows={3}
+                        maxLength={600}
                         value={enquiry.notes}
-                        onChange={(e) => setEnquiry({ ...enquiry, notes: e.target.value })}
+                        onChange={(e) => updateEnquiryField('notes', e.target.value)}
                         placeholder="Mention destinations (e.g. Salima, Mangochi, Mzuzu), flight numbers, or cargo weight..."
                         className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B45309]"
                       />
@@ -988,7 +1028,7 @@ export const PublicWebsitePage: React.FC<PublicWebsitePageProps> = ({
 
                     <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <span className="text-xs text-slate-500">
-                        Prototype preview only · No live email or payment processed
+                        Prototype preview only · No real enquiry is submitted or stored
                       </span>
                       <Button type="submit" variant="accent" size="lg">
                         Submit Quotation Enquiry

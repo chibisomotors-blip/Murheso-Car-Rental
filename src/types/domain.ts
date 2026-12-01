@@ -40,7 +40,7 @@ export interface Vehicle {
 export interface ServiceOffering {
   id: string;
   index: string;
-  title: string;
+  title: EnquiryServiceType;
   summary: string;
   deliverables: string[];
   demoStartingRateMWK: number;
@@ -181,15 +181,68 @@ export interface CustomerDocument {
   status: 'Verified' | 'Action Needed' | 'Under Review';
 }
 
+export type EnquiryServiceType =
+  | 'Airport Transfers'
+  | 'Chauffeur Services'
+  | 'Car & 4x4 Rentals'
+  | 'Pickups & Trucks'
+  | 'Motorcycle Hire'
+  | 'Goods Transportation'
+  | 'Corporate / NGO Framework';
+
+export type VehicleTransmissionFilter = 'All' | 'Automatic' | 'Manual';
+
+export interface FleetFilterCriteria {
+  category: VehicleCategory | 'All';
+  hub: string;
+  transmission: VehicleTransmissionFilter;
+  query: string;
+}
+
+export interface QuoteEstimate {
+  days: number;
+  baseMWK: number;
+  chauffeurMWK: number;
+  estimatedTotalMWK: number;
+}
+
+export interface DashboardKpiSummary {
+  totalFleet: number;
+  availableCount: number;
+  activeHireCount: number;
+  utilizationPct: number;
+  pendingQuotes: number;
+  upcomingReturns: number;
+  urgentAlerts: number;
+}
+
 export interface EnquiryFormValues {
   fullName: string;
   organization: string;
   email: string;
   phone: string;
-  serviceType: string;
-  vehicleCategory: string;
+  serviceType: EnquiryServiceType;
+  vehicleCategory: VehicleCategory;
   pickupLocation: string;
   pickupDate: string;
   returnDate: string;
   notes: string;
+}
+
+export type EnquiryValidationErrors = Partial<Record<keyof EnquiryFormValues, string>>;
+
+export interface EnquirySubmissionPreview {
+  referencePreview: string;
+  submittedAtLocal: string;
+  durationDays: number;
+  values: EnquiryFormValues;
+}
+
+/**
+ * Future REST/GraphQL client boundary for migrating off demonstration data.
+ * Not wired to a live server in the current prototype stage.
+ */
+export interface FleetApiAdapter {
+  listVehicles: (criteria?: Partial<FleetFilterCriteria>) => Promise<Vehicle[]>;
+  submitEnquiry: (payload: EnquiryFormValues) => Promise<EnquirySubmissionPreview>;
 }

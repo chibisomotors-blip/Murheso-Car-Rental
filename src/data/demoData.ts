@@ -13,14 +13,21 @@ import type {
   Vehicle,
 } from '../types/domain';
 
-export const HERO_IMAGE_PATH = '/src/assets/images/hero_suv_malawi_1796126424964.jpg';
+import heroSuvMalawiImg from '../assets/images/hero_suv_malawi_1796126424964.jpg';
+import fleetExecutiveSedanImg from '../assets/images/fleet_executive_sedan_1796126424757.jpg';
+import fleet4x4SuvImg from '../assets/images/fleet_4x4_suv_1796126426390.jpg';
+import fleetPickupTruckImg from '../assets/images/fleet_pickup_truck_1796126426337.jpg';
+import fleetMinibusShuttleImg from '../assets/images/fleet_minibus_shuttle_1796126427072.jpg';
+import fleetMotorcycleCourierImg from '../assets/images/fleet_motorcycle_courier_1796126427165.jpg';
+
+export const HERO_IMAGE_PATH = heroSuvMalawiImg;
 
 export const VEHICLE_IMAGES = {
-  sedan: '/src/assets/images/fleet_executive_sedan_1796126424757.jpg',
-  suv: '/src/assets/images/fleet_4x4_suv_1796126426390.jpg',
-  truck: '/src/assets/images/fleet_pickup_truck_1796126426337.jpg',
-  minibus: '/src/assets/images/fleet_minibus_shuttle_1796126427072.jpg',
-  motorcycle: '/src/assets/images/fleet_motorcycle_courier_1796126427165.jpg',
+  sedan: fleetExecutiveSedanImg,
+  suv: fleet4x4SuvImg,
+  truck: fleetPickupTruckImg,
+  minibus: fleetMinibusShuttleImg,
+  motorcycle: fleetMotorcycleCourierImg,
 } as const;
 
 export const MALAWI_HUBS = [

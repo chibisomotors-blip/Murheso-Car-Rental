@@ -13,8 +13,18 @@ const BrandContext = createContext<BrandContextValue | null>(null);
 export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [activeConcept, setActiveConcept] = useState<BrandConceptId>('premium-mobility');
 
-  const activeSpec =
-    BRAND_CONCEPTS.find((c) => c.id === activeConcept) ?? BRAND_CONCEPTS[0];
+  const activeSpec: BrandConceptSpec =
+    BRAND_CONCEPTS.find((c) => c.id === activeConcept) ?? {
+      id: 'premium-mobility',
+      label: 'Concept A',
+      name: 'Premium Mobility',
+      tagline: 'Sophisticated · Executive · Architectural',
+      positioning: 'Proposed Executive Refresh (Not Yet Official)',
+      rationale: '',
+      bestFor: '',
+      paletteNotes: '',
+      typographyNotes: '',
+    };
 
   useEffect(() => {
     const uri = buildFaviconDataUri(activeConcept);

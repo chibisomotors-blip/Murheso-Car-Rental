@@ -1,0 +1,1317 @@
+# MURHESO FLEET & RENTAL MANAGEMENT SYSTEM
+# SYSTEM ARCHITECTURE & DATABASE DESIGN
+
+**Technical Design Version:** 0.1  
+**Based on:** SRS v0.2  
+**Status:** Initial technical design for review  
+**Business:** Murheso Car Rental  
+**Country:** Malawi  
+**Date:** 1 December 2026
+
+---
+
+# 1. PURPOSE
+
+This document defines the proposed software architecture, backend structure, database organisation, application boundaries and integration strategy for the Murheso Fleet & Rental Management System.
+
+It serves as the technical blueprint for implementation.
+
+The system will be developed as an independently deployable application, with Google AI Studio used only as a coding assistant.
+
+# 2. SYSTEM ARCHITECTURE OVERVIEW
+
+## 2.1 Architecture style
+
+The recommended architecture is a **Modular Monolith**.
+
+This means:
+- One backend application.
+- One central PostgreSQL database.
+- Clearly separated business modules.
+- Shared authentication and authorisation.
+- Defined interfaces between modules.
+- Independent module development and testing.
+
+We will not introduce microservices at this stage.
+
+## 2.2 High-level architecture
+
+```mermaid
+flowchart TB
+    U[Customers and Staff]
+
+    subgraph FRONTEND[Frontend Application]
+        P[Public Website]
+        C[Customer Portal]
+        A[Admin Dashboard]
+        B[Brand and Design Workspace]
+    end
+
+    subgraph BACKEND[Backend Application - NestJS]
+        AUTH[Identity and Access]
+        ORG[Organisation and Branches]
+        CRM[Customer Management]
+        FLEET[Fleet Management]
+        PRICE[Pricing Engine]
+        BOOK[Reservations and Bookings]
+        RENT[Rental Operations]
+        FIN[Finance and Payments]
+        MAINT[Maintenance]
+        INV[Inventory]
+        NOTIFY[Notifications]
+        REPORT[Reporting]
+        AUDIT[Audit]
+    end
+
+    DB[(PostgreSQL)]
+    FILES[(Private File Storage)]
+
+    PAY[PayChangu]
+    EMAIL[Email Provider]
+    SMS[SMS Provider]
+    WA[WhatsApp Business Provider]
+    MAP[Distance and Mapping Provider]
+
+    U --> FRONTEND
+    FRONTEND -->|HTTPS REST API| BACKEND
+
+    BACKEND --> DB
+    BACKEND --> FILES
+
+    FIN --> PAY
+    NOTIFY --> EMAIL
+    NOTIFY --> SMS
+    NOTIFY --> WA
+    PRICE --> MAP
+
+    AUTH --> AUDIT
+    BOOK --> AUDIT
+    FIN --> AUDIT
+    RENT --> AUDIT
+```
+
+## 2.3 Application components
+
+### Frontend
+
+Technology:
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- Reusable UI components
+
+The existing prototype remains the starting point.
+
+The four existing workspaces will be preserved:
+
+1. Public Website.
+2. Admin Dashboard.
+3. Customer Portal.
+4. Brand & Design System.
+
+The frontend will communicate with the backend using REST APIs.
+
+### Backend
+
+Technology:
+- Node.js
+- NestJS
+- TypeScript
+- REST API
+- Prisma ORM
+
+The backend will own:
+- Business rules.
+- Authentication.
+- Permissions.
+- Pricing calculations.
+- Booking availability.
+- Financial transactions.
+- Document generation.
+- Integration processing.
+- Audit records.
+
+### Database
+
+Technology: PostgreSQL.
+
+The database will be the authoritative source for business records.
+
+Prisma will manage:
+- Database models.
+- Relationships.
+- Migrations.
+- Type-safe database queries.
+
+### File storage
+
+Use private S3-compatible object storage.
+
+Documents and files may include:
+- Vehicle photographs.
+- Customer identification documents.
+- Driving licences.
+- Rental agreements.
+- Signed agreements.
+- Inspection photographs.
+- Invoices and receipts.
+- Expense receipts.
+- Maintenance documents.
+
+Files should not be stored directly as large binary objects in ordinary database records.
+
+The database will store document metadata and secure storage references.
+
+# 3. BACKEND MODULE ARCHITECTURE
+
+The backend will be organised into the following modules.
+
+## 3.1 Identity and Access Module
+
+Module name: `identity`
+
+Responsibilities:
+- Authentication.
+- User management.
+- Role management.
+- Permission management.
+- Password recovery.
+- Session management.
+- Optional MFA.
+- User account status.
+
+Main database models:
+- User
+- Role
+- Permission
+- UserRole
+- RolePermission
+- UserBranch
+
+## 3.2 Organisation and Branch Module
+
+Module name: `organisation`
+
+Responsibilities:
+- Company profile.
+- Company contact information.
+- Branch management.
+- Branch operating information.
+- Branch-specific settings.
+- Vehicle and staff branch allocation.
+
+Main models:
+- Company
+- Branch
+- BranchSettings
+
+Company contact details initially configured:
+
+- +265 999 467 636
+- +265 884 002 240
+- info@murhesocarrental.com
+
+These must remain editable through authorised system settings.
+
+## 3.3 Customer Management Module
+
+Module name: `customers`
+
+Responsibilities:
+- Individual customer profiles.
+- Customer documents.
+- Customer contact information.
+- Customer history.
+- Customer classifications.
+
+Main models:
+- Customer
+- CustomerDocument
+
+## 3.4 Corporate Accounts Module
+
+Module name: `corporate`
+
+Responsibilities:
+- Organisation profiles.
+- Corporate contacts.
+- Authorised representatives.
+- Negotiated rates.
+- Credit arrangements.
+- Payment terms.
+- Consolidated invoicing.
+- Corporate statements.
+
+Main models:
+- CorporateAccount
+- CorporateContact
+- CorporateUser
+- CorporateAgreement
+- CorporateCreditAccount
+
+## 3.5 Fleet Management Module
+
+Module name: `fleet`
+
+Responsibilities:
+- Vehicle registration.
+- Vehicle categories.
+- Vehicle specifications.
+- Vehicle photographs.
+- Vehicle documents.
+- Vehicle status.
+- Branch allocation.
+- Vehicle transfer history.
+
+Main models:
+- Vehicle
+- VehicleCategory
+- VehicleDocument
+- VehicleBranchHistory
+
+## 3.6 Pricing Module
+
+Module name: `pricing`
+
+Responsibilities:
+- Rental rates.
+- Rental period configuration.
+- Vehicle-specific rates.
+- Category-specific rates.
+- Customer-specific negotiated rates.
+- Travel pricing.
+- Distance calculations.
+- Fuel charges.
+- Deposit calculations.
+- Additional rental charges.
+
+Main models:
+- RentalRate
+- RentalRatePeriod
+- PricingRule
+- TravelPricingRule
+- TravelRoute
+- DepositRule
+- FuelPolicy
+
+The pricing engine must calculate prices on the backend.
+
+## 3.7 Reservations and Booking Module
+
+Module name: `reservations`
+
+Responsibilities:
+- Quotation creation.
+- Quotation management.
+- Quotation acceptance.
+- Booking request creation.
+- Booking review.
+- Booking approval.
+- Booking rejection.
+- Availability checking.
+- Booking extensions.
+- Cancellation.
+- Vehicle reassignment.
+
+Main models:
+- Quotation
+- QuotationItem
+- Booking
+- BookingItem
+- BookingApproval
+- BookingStatusHistory
+
+Important rule:
+
+Customer acceptance creates a booking request with status `PENDING_REVIEW`.
+
+It does not create an automatically confirmed booking.
+
+## 3.8 Rental Operations Module
+
+Module name: `rental-operations`
+
+Responsibilities:
+- Rental agreement generation.
+- Physical agreement uploads.
+- Electronic signatures.
+- Vehicle handover.
+- Vehicle return.
+- Inspection records.
+- Damage evidence.
+- Fuel and mileage recording.
+- Trip assignments.
+
+Main models:
+- RentalAgreement
+- AgreementSignature
+- VehicleInspection
+- InspectionItem
+- InspectionPhoto
+- Rental
+- Trip
+
+## 3.9 Driver Management Module
+
+Module name: `drivers`
+
+Responsibilities:
+- Driver profiles.
+- Employment classification.
+- Driving licences.
+- Document expiry.
+- Driver availability.
+- Driver assignments.
+- Trip history.
+- Driver allowances.
+
+Main models:
+- Driver
+- DriverDocument
+- DriverAssignment
+- DriverAllowance
+
+## 3.10 Finance Module
+
+Module name: `finance`
+
+Responsibilities:
+- Invoicing.
+- Staged invoices.
+- Payment recording.
+- PayChangu integration.
+- Offline payments.
+- Receipts.
+- Security deposits.
+- Refunds.
+- Payment allocation.
+- Reconciliation.
+- Corporate billing.
+
+Main models:
+- Invoice
+- InvoiceItem
+- Payment
+- PaymentAllocation
+- Receipt
+- SecurityDeposit
+- DepositTransaction
+- Refund
+- PaymentProviderTransaction
+
+## 3.11 Maintenance Module
+
+Module name: `maintenance`
+
+Responsibilities:
+- Scheduled servicing.
+- Mileage-based maintenance.
+- Unscheduled repairs.
+- Breakdown management.
+- Accident records.
+- Maintenance suppliers.
+- Maintenance costs.
+- Vehicle availability blocks.
+
+Main models:
+- MaintenanceSchedule
+- MaintenanceRecord
+- MaintenanceTask
+- MaintenanceDocument
+- VehicleAvailabilityBlock
+
+## 3.12 Expense Module
+
+Module name: `expenses`
+
+Responsibilities:
+- Operational expenses.
+- Fuel expenses.
+- Repairs.
+- Driver expenses.
+- Administrative costs.
+- Staff costs.
+- Asset purchases.
+- Expense approvals.
+- Supporting documents.
+
+Main models:
+- Expense
+- ExpenseCategory
+- ExpenseApproval
+- ExpenseDocument
+
+Vehicle acquisitions must be distinguished from ordinary operating expenses.
+
+## 3.13 Inventory Module
+
+Module name: `inventory`
+
+Responsibilities:
+- Accessory registration.
+- Equipment registration.
+- Stock management.
+- Branch inventory.
+- Booking allocation.
+- Rental charges.
+- Condition recording.
+- Damage and loss records.
+
+Main models:
+- InventoryItem
+- InventoryCategory
+- InventoryStock
+- InventoryAllocation
+- InventoryMovement
+- InventoryInspection
+
+This module must remain separate from the main vehicle fleet module.
+
+## 3.14 Notification Module
+
+Module name: `notifications`
+
+Responsibilities:
+- Email notifications.
+- SMS notifications.
+- WhatsApp Business notifications.
+- In-system notifications.
+- Templates.
+- Delivery history.
+- Retry handling.
+
+Main models:
+- Notification
+- NotificationTemplate
+- NotificationPreference
+- NotificationDelivery
+
+## 3.15 Reporting Module
+
+Module name: `reports`
+
+Responsibilities:
+- Revenue reports.
+- Expense reports.
+- Profitability.
+- Fleet utilisation.
+- Customer performance.
+- Corporate performance.
+- Payment reports.
+- Maintenance reports.
+- Driver statistics.
+- Fleet ROI.
+
+Reports will read from authoritative business records.
+
+## 3.16 Audit Module
+
+Module name: `audit`
+
+Responsibilities:
+- User activity records.
+- Financial adjustment history.
+- Booking approval history.
+- Quotation changes.
+- Agreement changes.
+- Administrative activity.
+
+Main model:
+- AuditLog
+
+Audit records must be protected against ordinary user modification.
+
+# 4. DATABASE DESIGN
+
+## 4.1 Database conventions
+
+Recommended conventions:
+
+- Database: PostgreSQL.
+- ORM: Prisma.
+- Primary keys: UUID.
+- Table and field names: consistent naming conventions.
+- Monetary values: Decimal, never floating-point arithmetic.
+- Dates: appropriate database date and timestamp types.
+- Timestamps: UTC storage with business timezone-aware presentation.
+- Soft deletion: only where business and audit requirements permit.
+- Foreign keys: enforced.
+- Database migrations: managed through Prisma.
+
+Currency should be configurable. MWK will be the initial business currency assumption, subject to confirmation.
+
+## 4.2 Core database entities
+
+The following is the proposed initial entity catalogue. It groups the SRS data requirements into implementation-ready modules and introduces supporting models needed for relationships and auditability.
+
+### A. Identity and organisation
+
+| Model | Purpose |
+|---|---|
+| User | System users |
+| Role | User roles |
+| Permission | Available permissions |
+| UserRole | User-role assignments |
+| RolePermission | Role-permission assignments |
+| Company | Murheso company information |
+| Branch | Business branches |
+| UserBranch | User branch assignments |
+
+### B. Customer and corporate management
+
+| Model | Purpose |
+|---|---|
+| Customer | Individual customers |
+| CustomerDocument | Customer documents |
+| CorporateAccount | Corporate organisations |
+| CorporateContact | Organisation contacts |
+| CorporateUser | Authorised corporate representatives |
+| CorporateAgreement | Corporate commercial agreements |
+| CorporateCreditAccount | Credit limits and payment terms |
+
+### C. Fleet and pricing
+
+| Model | Purpose |
+|---|---|
+| Vehicle | Individual vehicles |
+| VehicleCategory | Vehicle classifications |
+| VehicleDocument | Vehicle documents |
+| VehicleBranchHistory | Branch transfers |
+| RentalRate | Rental rates |
+| RentalRatePeriod | Daily, weekly and monthly periods |
+| PricingRule | Additional pricing rules |
+| TravelPricingRule | Destination and kilometre pricing |
+| TravelRoute | Planned journeys and distance records |
+| FuelPolicy | Fuel arrangements |
+| DepositRule | Security deposit configurations |
+
+### D. Quotations and bookings
+
+| Model | Purpose |
+|---|---|
+| Quotation | Customer quotations |
+| QuotationItem | Quotation line items |
+| Booking | Booking requests and confirmed reservations |
+| BookingItem | Vehicles and other booking items |
+| BookingApproval | Approval records |
+| BookingStatusHistory | Booking lifecycle history |
+
+### E. Rental operations and drivers
+
+| Model | Purpose |
+|---|---|
+| RentalAgreement | Rental agreements |
+| AgreementSignature | Physical/electronic signature records |
+| Rental | Active and completed rental records |
+| VehicleInspection | Handover and return inspections |
+| InspectionItem | Individual inspection checklist entries |
+| InspectionPhoto | Inspection photographs |
+| Driver | Driver profiles |
+| DriverDocument | Driver documents |
+| DriverAssignment | Driver assignments |
+| Trip | Trip and journey records |
+| DriverAllowance | Driver allowances and payments |
+
+### F. Finance
+
+| Model | Purpose |
+|---|---|
+| Invoice | Invoices |
+| InvoiceItem | Invoice line items |
+| Payment | Payments received |
+| PaymentAllocation | Allocation of payments |
+| Receipt | Receipts issued |
+| SecurityDeposit | Deposit records |
+| DepositTransaction | Deposit receipts and deductions |
+| Refund | Refund records |
+| PaymentProviderTransaction | PayChangu transactions |
+
+### G. Maintenance and expenses
+
+| Model | Purpose |
+|---|---|
+| MaintenanceSchedule | Planned servicing |
+| MaintenanceRecord | Repairs and service history |
+| MaintenanceTask | Maintenance tasks |
+| MaintenanceDocument | Maintenance documents |
+| VehicleAvailabilityBlock | Maintenance and other unavailable periods |
+| Expense | Business expenses |
+| ExpenseCategory | Expense categories |
+| ExpenseApproval | Expense approvals |
+| ExpenseDocument | Supporting expense files |
+
+### H. Inventory
+
+| Model | Purpose |
+|---|---|
+| InventoryItem | Equipment and accessories |
+| InventoryCategory | Inventory classifications |
+| InventoryStock | Stock by branch |
+| InventoryAllocation | Booking allocations |
+| InventoryMovement | Stock movements |
+| InventoryInspection | Item condition records |
+
+### I. Communications, documents and audit
+
+| Model | Purpose |
+|---|---|
+| Notification | Notifications |
+| NotificationTemplate | Message templates |
+| NotificationPreference | Communication preferences |
+| NotificationDelivery | Delivery attempts |
+| DocumentRecord | Stored document metadata |
+| AuditLog | Activity history |
+
+**Note:** This catalogue is intentionally more detailed than a simple list of 38 conceptual entities. Some SRS entities have been separated into supporting tables so the implementation can preserve history, relationships and transaction integrity. The final Prisma schema will be reviewed and versioned before implementation.
+
+# 5. CRITICAL DATABASE RELATIONSHIPS
+
+## 5.1 Customer and booking
+
+```text
+Customer
+   |
+   | 1-to-many
+   |
+Quotation
+   |
+   | 1-to-many
+   |
+Booking
+   |
+   | 1-to-many
+   |
+RentalAgreement
+```
+
+A customer may have many quotations.
+
+A quotation may create a booking request.
+
+A booking may have one or more related agreements or agreement versions, depending on the approved workflow.
+
+## 5.2 Booking and vehicle
+
+```text
+Vehicle
+   |
+   | 1-to-many
+   |
+BookingItem
+   |
+   | many-to-one
+   |
+Booking
+```
+
+The design must support more than one vehicle or item where the business permits it.
+
+## 5.3 Invoice and payment
+
+```text
+Quotation
+    |
+    v
+Booking
+    |
+    v
+Invoice
+    |
+    v
+Payment
+    |
+    v
+Receipt
+```
+
+A booking may have multiple invoices.
+
+An invoice may have multiple payments.
+
+A payment may be allocated to one or more financial obligations where permitted.
+
+A receipt must correspond to an actual recorded payment.
+
+## 5.4 Branch relationships
+
+```text
+Company
+   |
+   | 1-to-many
+   |
+Branch
+   |
+   +---- Vehicles
+   |
+   +---- Staff assignments
+   |
+   +---- Bookings
+   |
+   +---- Expenses
+   |
+   +---- Inventory stock
+```
+
+Company-wide management can access consolidated information through authorised reporting and permissions.
+
+## 5.5 Inventory relationships
+
+```text
+InventoryItem
+    |
+    v
+InventoryStock
+    |
+    v
+InventoryAllocation
+    |
+    v
+Booking
+```
+
+Inventory allocation must consider available stock and branch location.
+
+# 6. IMPORTANT DATABASE CONSTRAINTS AND BUSINESS INVARIANTS
+
+These rules must be implemented in the backend and, where appropriate, enforced at database level.
+
+## 6.1 Booking approval
+
+- New customer-accepted quotations create `PENDING_REVIEW` booking requests.
+- Staff approval changes the booking to `CONFIRMED`.
+- Rejection requires a reason.
+- Availability must be rechecked during approval.
+- Booking approval must be transactional.
+
+## 6.2 Double-booking prevention
+
+The database must prevent overlapping confirmed vehicle allocations.
+
+This requires a robust concurrency-safe design.
+
+A PostgreSQL exclusion constraint using a date/time range is a recommended approach where applicable. If rental periods are stored as calendar dates, the range must be constructed consistently to support inclusive return dates.
+
+A simple frontend availability check is insufficient.
+
+## 6.3 Inclusive rental days
+
+```typescript
+rentalDays = differenceInCalendarDays(
+  returnDate,
+  pickupDate
+) + 1;
+```
+
+Validation:
+
+```typescript
+if (returnDate < pickupDate) {
+  throw new Error("Return date cannot precede pickup date");
+}
+```
+
+Use the configured business timezone and calendar-date arithmetic.
+
+## 6.4 Financial precision
+
+Use PostgreSQL `Decimal` and Prisma `Decimal` for:
+- Rental prices.
+- Travel charges.
+- Deposits.
+- Invoice totals.
+- Payments.
+- Refunds.
+- Expenses.
+
+Never use JavaScript floating-point arithmetic as the authoritative financial calculation method.
+
+## 6.5 Payment verification
+
+A payment must not become successful merely because the customer returns to the website after checkout.
+
+The backend must:
+1. Receive the payment notification.
+2. Verify the notification according to provider documentation.
+3. Verify transaction status.
+4. Verify amount and currency.
+5. Match the transaction to the correct payment request.
+6. Prevent duplicate processing.
+7. Update the financial records transactionally.
+
+## 6.6 Document history
+
+- Original quotations must be preserved.
+- Converted invoices must retain source quotation references.
+- Receipts must reference their payment records.
+- Signed agreements must preserve the signed document version.
+- Important adjustments must be audited.
+
+## 6.7 Vehicle maintenance
+
+Vehicles with active maintenance availability blocks cannot be allocated to overlapping confirmed bookings.
+
+Only authorised staff can release the vehicle.
+
+# 7. API ARCHITECTURE
+
+## 7.1 API conventions
+
+Base path:
+
+```text
+/api/v1
+```
+
+Use RESTful endpoints.
+
+Use JSON for ordinary API requests and responses.
+
+Use appropriate HTTP status codes.
+
+All authenticated endpoints must enforce permissions on the backend.
+
+## 7.2 Initial endpoint catalogue
+
+### Authentication
+
+```text
+POST   /api/v1/auth/login
+POST   /api/v1/auth/logout
+POST   /api/v1/auth/refresh
+POST   /api/v1/auth/forgot-password
+POST   /api/v1/auth/reset-password
+GET    /api/v1/auth/me
+```
+
+### Users and permissions
+
+```text
+GET    /api/v1/users
+POST   /api/v1/users
+GET    /api/v1/users/:id
+PATCH  /api/v1/users/:id
+GET    /api/v1/roles
+POST   /api/v1/roles
+GET    /api/v1/permissions
+```
+
+### Branches
+
+```text
+GET    /api/v1/branches
+POST   /api/v1/branches
+GET    /api/v1/branches/:id
+PATCH  /api/v1/branches/:id
+GET    /api/v1/branches/:id/vehicles
+GET    /api/v1/branches/:id/reports
+```
+
+### Customers
+
+```text
+GET    /api/v1/customers
+POST   /api/v1/customers
+GET    /api/v1/customers/:id
+PATCH  /api/v1/customers/:id
+GET    /api/v1/customers/:id/bookings
+GET    /api/v1/customers/:id/quotations
+```
+
+### Corporate accounts
+
+```text
+GET    /api/v1/corporate-accounts
+POST   /api/v1/corporate-accounts
+GET    /api/v1/corporate-accounts/:id
+PATCH  /api/v1/corporate-accounts/:id
+GET    /api/v1/corporate-accounts/:id/statements
+POST   /api/v1/corporate-accounts/:id/contacts
+```
+
+### Fleet
+
+```text
+GET    /api/v1/vehicles
+POST   /api/v1/vehicles
+GET    /api/v1/vehicles/:id
+PATCH  /api/v1/vehicles/:id
+GET    /api/v1/vehicles/:id/availability
+GET    /api/v1/vehicles/:id/maintenance
+POST   /api/v1/vehicles/:id/transfers
+```
+
+### Pricing and quotations
+
+```text
+GET    /api/v1/pricing/rates
+POST   /api/v1/pricing/rates
+POST   /api/v1/pricing/calculate
+GET    /api/v1/quotations
+POST   /api/v1/quotations
+GET    /api/v1/quotations/:id
+PATCH  /api/v1/quotations/:id
+POST   /api/v1/quotations/:id/accept
+POST   /api/v1/quotations/:id/decline
+```
+
+### Bookings
+
+```text
+GET    /api/v1/bookings
+POST   /api/v1/bookings
+GET    /api/v1/bookings/:id
+POST   /api/v1/bookings/:id/approve
+POST   /api/v1/bookings/:id/reject
+POST   /api/v1/bookings/:id/cancel
+POST   /api/v1/bookings/:id/extend
+```
+
+### Rental operations
+
+```text
+GET    /api/v1/rentals
+POST   /api/v1/rentals
+GET    /api/v1/rentals/:id
+POST   /api/v1/rentals/:id/handover
+POST   /api/v1/rentals/:id/return
+POST   /api/v1/rentals/:id/inspections
+```
+
+### Finance
+
+```text
+GET    /api/v1/invoices
+POST   /api/v1/invoices
+GET    /api/v1/invoices/:id
+POST   /api/v1/invoices/from-quotation/:quotationId
+GET    /api/v1/payments
+POST   /api/v1/payments/offline
+POST   /api/v1/payments/paychangu/initialize
+POST   /api/v1/payments/paychangu/webhook
+GET    /api/v1/payments/:id
+GET    /api/v1/receipts
+GET    /api/v1/receipts/:id
+POST   /api/v1/refunds
+```
+
+### Maintenance
+
+```text
+GET    /api/v1/maintenance
+POST   /api/v1/maintenance
+GET    /api/v1/maintenance/:id
+PATCH  /api/v1/maintenance/:id
+POST   /api/v1/maintenance/:id/complete
+```
+
+### Inventory
+
+```text
+GET    /api/v1/inventory/items
+POST   /api/v1/inventory/items
+GET    /api/v1/inventory/items/:id
+PATCH  /api/v1/inventory/items/:id
+GET    /api/v1/inventory/availability
+POST   /api/v1/inventory/allocations
+POST   /api/v1/inventory/returns
+```
+
+### Drivers and trips
+
+```text
+GET    /api/v1/drivers
+POST   /api/v1/drivers
+GET    /api/v1/drivers/:id
+PATCH  /api/v1/drivers/:id
+GET    /api/v1/trips
+POST   /api/v1/trips
+POST   /api/v1/trips/:id/assign-driver
+```
+
+### Reports
+
+```text
+GET    /api/v1/reports/revenue
+GET    /api/v1/reports/expenses
+GET    /api/v1/reports/profitability
+GET    /api/v1/reports/fleet-utilisation
+GET    /api/v1/reports/maintenance
+GET    /api/v1/reports/driver-performance
+GET    /api/v1/reports/branch-performance
+```
+
+This endpoint catalogue is an initial contract proposal. Detailed request schemas, response schemas, pagination, filtering and error formats will be defined before the respective modules are implemented.
+
+# 8. FILE STORAGE AND DOCUMENT MANAGEMENT
+
+The application will use private object storage.
+
+Recommended storage organisation:
+
+```text
+murheso/
+  customers/
+  vehicles/
+  quotations/
+  agreements/
+  inspections/
+  invoices/
+  receipts/
+  payments/
+  drivers/
+  maintenance/
+  expenses/
+  inventory/
+```
+
+The database will store:
+- File identifier.
+- Original filename.
+- Storage key.
+- MIME type.
+- File size.
+- Uploading user.
+- Related business record.
+- Upload timestamp.
+- Document category.
+
+Private files should be accessed through authorised backend requests or short-lived signed URLs.
+
+# 9. EXTERNAL INTEGRATIONS
+
+## 9.1 PayChangu
+
+Responsibilities:
+- Initialise payments.
+- Redirect customers to checkout.
+- Receive payment notifications.
+- Verify payment status.
+- Reconcile transactions.
+
+The integration must use the official provider documentation and merchant credentials.
+
+## 9.2 Email
+
+Use a configurable SMTP-compatible email provider.
+
+## 9.3 SMS
+
+Use a configurable SMS provider suitable for Malawi.
+
+## 9.4 WhatsApp Business
+
+Use an approved WhatsApp Business API provider.
+
+## 9.5 Distance and mapping
+
+Use a replaceable mapping or routing provider.
+
+The pricing module must not depend directly on one provider's response format.
+
+The system must preserve the route and distance used when a quotation is calculated.
+
+# 10. SECURITY ARCHITECTURE
+
+Security requirements include:
+
+- Backend-managed authentication.
+- Password hashing using a suitable modern password-hashing algorithm.
+- Secure session or token management.
+- Server-side role and permission enforcement.
+- Input validation.
+- Rate limiting.
+- Secure HTTP headers.
+- HTTPS.
+- Private file storage.
+- Audit logs.
+- Payment webhook verification.
+- Database backups.
+- Access restrictions for corporate accounts.
+- Protection against cross-branch data exposure.
+
+Financial and administrative actions must have appropriate permissions.
+
+# 11. PROPOSED BACKEND PROJECT STRUCTURE
+
+Recommended NestJS project structure:
+
+```text
+murheso-backend/
+│
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   └── seed.ts
+│
+├── src/
+│   ├── main.ts
+│   ├── app.module.ts
+│   │
+│   ├── common/
+│   │   ├── decorators/
+│   │   ├── guards/
+│   │   ├── filters/
+│   │   ├── interceptors/
+│   │   ├── pipes/
+│   │   └── utils/
+│   │
+│   ├── config/
+│   │
+│   ├── database/
+│   │
+│   ├── modules/
+│   │   ├── identity/
+│   │   ├── organisation/
+│   │   ├── customers/
+│   │   ├── corporate/
+│   │   ├── fleet/
+│   │   ├── pricing/
+│   │   ├── reservations/
+│   │   ├── rental-operations/
+│   │   ├── drivers/
+│   │   ├── finance/
+│   │   ├── maintenance/
+│   │   ├── expenses/
+│   │   ├── inventory/
+│   │   ├── notifications/
+│   │   ├── reports/
+│   │   ├── audit/
+│   │   └── documents/
+│   │
+│   └── health/
+│
+├── test/
+│
+├── .env.example
+├── package.json
+├── tsconfig.json
+├── nest-cli.json
+└── README.md
+```
+
+Each module should contain its own:
+- Controller.
+- Service.
+- DTOs.
+- Module definition.
+- Tests.
+- Supporting domain logic.
+
+# 12. FRONTEND INTEGRATION
+
+The existing frontend must be preserved.
+
+We will introduce a clean API boundary.
+
+Suggested structure:
+
+```text
+src/
+  services/
+    api/
+      apiClient.ts
+      authApi.ts
+      customersApi.ts
+      fleetApi.ts
+      quotationsApi.ts
+      bookingsApi.ts
+      financeApi.ts
+      inventoryApi.ts
+      maintenanceApi.ts
+
+  types/
+    api.ts
+
+  hooks/
+    useAuth.ts
+    useVehicles.ts
+    useBookings.ts
+```
+
+The frontend must not directly access PostgreSQL.
+
+It must not contain secret payment credentials.
+
+Temporary demo adapters can remain available during development, but production mode must use the real backend.
+
+# 13. IMPLEMENTATION ORDER
+
+The recommended order is:
+
+| Stage | Implementation |
+|---|---|
+| 1 | Backend project foundation |
+| 2 | Database connection and Prisma |
+| 3 | Identity and authentication |
+| 4 | Roles and permissions |
+| 5 | Company and branch management |
+| 6 | Customer and corporate accounts |
+| 7 | Vehicle and fleet management |
+| 8 | Pricing engine |
+| 9 | Quotations and booking requests |
+| 10 | Booking approval and availability |
+| 11 | Rental agreements and inspections |
+| 12 | Drivers and trips |
+| 13 | Invoices and payments |
+| 14 | PayChangu integration |
+| 15 | Maintenance and expenses |
+| 16 | Inventory and accessories |
+| 17 | Notifications |
+| 18 | Reports and analytics |
+| 19 | Frontend integration |
+| 20 | Testing and deployment |
+
+This order may be adjusted where dependencies require it, but core booking and financial integrity must not be postponed.
+
+# 14. TECHNICAL DECISIONS REQUIRING APPROVAL
+
+The following are proposed defaults, not confirmed business decisions:
+
+1. PostgreSQL UUID primary keys.
+2. NestJS modular monolith.
+3. Prisma ORM.
+4. REST API versioning under `/api/v1`.
+5. Private S3-compatible file storage.
+6. Backend-managed authentication.
+7. Configurable business timezone, initially Africa/Blantyre.
+8. Configurable currency, initially MWK.
+9. A single production database with branch-level access control.
+10. Automated database backups and tested restoration procedures.
+
+These should be reviewed before finalising the database schema.
+
+# 15. APPROVAL AND NEXT DELIVERABLE
+
+This Technical Design v0.1 establishes the proposed architecture and database structure.
+
+It is not yet the final field-level database schema.
+
+The next technical deliverable will be:
+
+**Technical Design v0.2 — Detailed Prisma Database Schema**
+
+It will define:
+- Every model.
+- Every field.
+- Data types.
+- Primary keys.
+- Foreign keys.
+- Relationships.
+- Unique constraints.
+- Indexes.
+- Enums and status values.
+- Financial precision.
+- Booking overlap prevention.
+- Payment transaction integrity.
+- Branch access relationships.
+- Audit and historical records.
+
+The schema will be reviewed before any backend implementation begins.
+
+---
+
+**Document owner:** Murheso Car Rental  
+**Product:** Murheso Fleet & Rental Management System  
+**Technical Design:** v0.1  
+**Status:** Ready for architectural review.

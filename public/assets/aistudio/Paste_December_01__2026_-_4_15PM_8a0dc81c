@@ -1,0 +1,1186 @@
+# MURHESO FLEET & RENTAL MANAGEMENT SYSTEM
+## Software Requirements Specification (SRS)
+
+**Document version:** 0.2  
+**Status:** Updated working draft  
+**Business:** Murheso Car Rental  
+**Country:** Malawi  
+**Date:** 1 December 2026
+
+---
+
+# 1. Introduction
+
+## 1.1 Purpose
+
+This document defines the functional and non-functional requirements for the Murheso Fleet & Rental Management System.
+
+The system will digitise and integrate Murheso's vehicle rental operations, fleet management, reservations, quotations, rental agreements, finance, corporate accounts, maintenance, staff management, inventory and reporting.
+
+It will serve as the main operational and management platform for the business.
+
+## 1.2 Product vision
+
+To provide Murheso with a modern, secure, reliable and scalable fleet and rental management platform that supports the complete rental business lifecycle across all branches.
+
+## 1.3 Main objectives
+
+- Centralise business operations.
+- Improve vehicle utilisation and availability management.
+- Automate quotations, bookings, agreements and invoicing.
+- Improve financial management and payment tracking.
+- Manage corporate and individual customers.
+- Improve fleet maintenance and operational accountability.
+- Provide management with accurate business reports.
+- Support multiple branches under central management.
+- Provide customers with convenient online services.
+
+# 2. System Overview
+
+## 2.1 System interfaces
+
+The system will contain three principal user-facing interfaces and a supporting brand/design workspace.
+
+### A. Public Website
+
+Provides:
+- Company information.
+- Services and rental offerings.
+- Fleet catalogue.
+- Vehicle enquiries.
+- Quotation requests.
+- Booking requests.
+- Corporate and institutional enquiries.
+- Contact information.
+
+### B. Customer Portal
+
+Provides:
+- Customer registration and login.
+- Profile management.
+- Quotation viewing and acceptance.
+- Booking request tracking.
+- Invoice viewing.
+- Online payments.
+- Payment history and receipts.
+- Rental agreement access and electronic signing.
+- Document downloads.
+- Corporate account access where applicable.
+
+### C. Internal Management Dashboard
+
+Provides:
+- Business overview.
+- Reservations and bookings.
+- Fleet management.
+- Customer management.
+- Quotations and agreements.
+- Finance and payments.
+- Maintenance.
+- Drivers and trips.
+- Inventory and accessories.
+- Expenses.
+- Staff and permissions.
+- Branch management.
+- Reports and analytics.
+- System settings.
+
+### D. Brand & Design System
+
+The existing prototype includes a brand/design workspace for managing the visual identity, logo concepts, typography, colours and reusable interface components.
+
+This workspace is not a separate core business interface.
+
+## 2.2 User categories
+
+The system will support:
+
+1. Individual customers.
+2. Corporate customers.
+3. Corporate authorised representatives.
+4. Super Administrators.
+5. General Managers.
+6. Operations Managers.
+7. Reservations Officers.
+8. Fleet Managers.
+9. Finance Officers.
+10. Sales & Marketing Officers.
+11. Drivers.
+12. Read-only Auditors.
+
+Custom roles and permissions must also be supported.
+
+# 3. Scope
+
+## 3.1 Included in scope
+
+The system will include:
+
+- Authentication and user management.
+- Customer and corporate CRM.
+- Fleet and vehicle management.
+- Pricing and quotations.
+- Booking and reservation management.
+- Rental agreements.
+- Vehicle handover and return inspections.
+- Driver and trip management.
+- Invoicing and payment management.
+- PayChangu integration.
+- Maintenance management.
+- Expense management.
+- Branch management.
+- Inventory and accessories management.
+- Notifications.
+- Reporting and analytics.
+- Public website.
+- Customer portal.
+- Audit logs and system settings.
+
+## 3.2 Excluded or subject to separate approval
+
+The following are not assumed to be available in the first release:
+
+- Direct integration with Malawi Revenue Authority systems.
+- Automated bank integrations.
+- Guaranteed WhatsApp Business integration before provider approval.
+- Automated insurance-company integrations.
+- Fully automated vehicle tracking without an approved tracking provider.
+
+These can be considered as separate integrations.
+
+# 4. User Roles and Access Control
+
+## 4.1 Initial predefined roles
+
+| Role | Main responsibilities |
+|---|---|
+| Super Administrator | Full system administration |
+| General Manager | Overall business oversight |
+| Operations Manager | Bookings and daily operations |
+| Reservations Officer | Quotations and booking requests |
+| Fleet Manager | Vehicles and maintenance |
+| Finance Officer | Invoices, payments and expenses |
+| Sales & Marketing Officer | Customers and enquiries |
+| Driver | Assigned trips and operational information |
+| Read-only Auditor | View authorised records and reports |
+
+## 4.2 Permissions
+
+The system must support:
+- Role-based permissions.
+- Custom roles.
+- Branch-specific permissions.
+- Module-level access.
+- Record-level restrictions where necessary.
+- Financial approval permissions.
+- Audit logging.
+
+A Super Administrator must not be able to accidentally disable or delete the last active Super Administrator account without an appropriate recovery safeguard.
+
+# 5. Functional Requirements
+
+## 5.1 Authentication and User Management
+
+**FR-AUTH-001:** The system shall support secure user registration and authentication.
+
+**FR-AUTH-002:** Administrators shall create, edit, deactivate and manage staff accounts.
+
+**FR-AUTH-003:** The system shall support role-based permissions.
+
+**FR-AUTH-004:** The system shall support password recovery and secure session management.
+
+**FR-AUTH-005:** The system should support optional multi-factor authentication.
+
+**FR-AUTH-006:** Important user activities shall be recorded in audit logs.
+
+## 5.2 Customer Management
+
+**FR-CUST-001:** The system shall maintain individual customer profiles.
+
+**FR-CUST-002:** Customer records shall include contact information and relevant identification details.
+
+**FR-CUST-003:** The system shall maintain customer booking and rental history.
+
+**FR-CUST-004:** The system shall maintain customer quotations, invoices, payments and agreements.
+
+**FR-CUST-005:** Staff shall be able to search and filter customer records.
+
+## 5.3 Corporate Customer Management
+
+**FR-CORP-001:** The system shall maintain organisation profiles for NGOs, government departments, companies and institutions.
+
+**FR-CORP-002:** Each organisation shall support multiple contacts.
+
+**FR-CORP-003:** Each organisation shall support multiple authorised representatives.
+
+**FR-CORP-004:** The system shall support negotiated rental rates.
+
+**FR-CORP-005:** The system shall support customer-specific rental agreements.
+
+**FR-CORP-006:** The system shall support configurable credit limits and payment terms.
+
+**FR-CORP-007:** The system shall support monthly or otherwise configured consolidated invoicing.
+
+**FR-CORP-008:** The system shall generate corporate account statements.
+
+**FR-CORP-009:** Corporate users shall only access records belonging to their organisation, subject to their permissions.
+
+**FR-CORP-010:** Corporate bookings and credit exceptions shall remain subject to applicable staff approval rules.
+
+## 5.4 Fleet and Vehicle Management
+
+**FR-FLEET-001:** The system shall maintain individual vehicle records.
+
+**FR-FLEET-002:** Each vehicle shall have a unique internal vehicle identifier.
+
+**FR-FLEET-003:** Vehicle records shall include registration, make, model, category, year, transmission, capacity and other relevant specifications.
+
+**FR-FLEET-004:** The system shall store vehicle photographs and supporting documents.
+
+**FR-FLEET-005:** The system shall track vehicle insurance, licence and road tax information.
+
+**FR-FLEET-006:** The system shall support vehicle availability statuses.
+
+**FR-FLEET-007:** The system shall support vehicle allocation to branches.
+
+**FR-FLEET-008:** The system shall record vehicle transfers between branches.
+
+**FR-FLEET-009:** The system shall maintain vehicle rental history.
+
+**FR-FLEET-010:** The system shall support configurable vehicle categories.
+
+**FR-FLEET-011:** The system shall support vehicle replacement and reassignment during operational disruptions.
+
+## 5.5 Pricing and Quotation Management
+
+**FR-QUOTE-001:** Staff shall be able to prepare quotations for customers.
+
+**FR-QUOTE-002:** Quotations shall support different vehicle categories and rental arrangements.
+
+**FR-QUOTE-003:** The system shall calculate rental charges using configured pricing rules.
+
+**FR-QUOTE-004:** The system shall support customer-specific negotiated prices.
+
+**FR-QUOTE-005:** The system shall support additional charges and discounts subject to permissions.
+
+**FR-QUOTE-006:** Quotations shall have unique reference numbers.
+
+**FR-QUOTE-007:** Quotations shall have configurable validity periods.
+
+**FR-QUOTE-008:** Customers shall be able to view quotations through the customer portal.
+
+**FR-QUOTE-009:** Customers shall be able to accept or decline quotations.
+
+**FR-QUOTE-010:** Quotation changes shall be recorded.
+
+**FR-QUOTE-020:** The system shall support configurable daily, weekly and monthly rental rates at vehicle-category and individual-vehicle levels. Each rental period shall be independently configurable as enabled or disabled.
+
+**FR-QUOTE-021:** The system shall calculate rental duration using inclusive calendar-day counting.
+
+**FR-QUOTE-022:** The system shall support configurable travel charges based on the total planned journey, destination and distance.
+
+**FR-QUOTE-023:** The system shall support additional charges for accessories and other rentable equipment.
+
+### Confirmed rental pricing rules
+
+**BV-001 — Rental rate configuration**
+
+- Daily, weekly and monthly rates shall be configurable.
+- Rates may differ by vehicle category and individual vehicle.
+- Weekly and monthly package rates must be explicitly configured rather than automatically calculated from daily rates.
+- Special corporate and long-term rental rates must be supported.
+
+**BV-002 — Inclusive rental duration**
+
+Both pickup and return dates count as rental days.
+
+Formula:
+
+`Rental Days = (Return Date - Pickup Date) + 1`
+
+Examples:
+
+| Pickup | Return | Billable days |
+|---|---|---:|
+| Monday | Tuesday | 2 |
+| Monday | Wednesday | 3 |
+| Monday | Following Monday | 8 |
+| 1 December | 5 December | 5 |
+
+This calculation must be applied consistently across quotations, agreements, booking extensions and final charges unless an explicitly approved pricing arrangement overrides it.
+
+## 5.6 Destination and Distance-Based Travel Pricing
+
+**FR-TRAVEL-001:** The system shall capture pickup locations and planned destinations.
+
+**FR-TRAVEL-002:** The system shall support multiple destinations and movements during one rental assignment.
+
+**FR-TRAVEL-003:** The system shall calculate or retrieve estimated journey distances.
+
+**FR-TRAVEL-004:** The system shall calculate travel charges using the total planned journey.
+
+**FR-TRAVEL-005:** The system shall distinguish between:
+- Travel within the city.
+- Travel outside the city but within Malawi.
+- Cross-border travel.
+
+**FR-TRAVEL-006:** Pricing shall support configurable rates per kilometre, minimum charges, destination zones and vehicle categories.
+
+**FR-TRAVEL-007:** Staff shall be able to review and adjust calculated travel charges with an appropriate reason and audit record.
+
+**FR-TRAVEL-008:** The system shall retain the route and distance used when preparing the quotation.
+
+**FR-TRAVEL-009:** Changes to the planned journey shall allow authorised recalculation while preserving previous pricing records.
+
+**FR-TRAVEL-010:** Cross-border journeys shall support additional approval and documentation requirements.
+
+**Important:** The distance calculation provider and actual kilometre rates remain to be confirmed. The system must not assume a particular mapping provider or invent travel prices.
+
+## 5.7 Booking and Reservation Management
+
+**FR-BOOK-001:** The system shall convert an accepted customer quotation into a booking request.
+
+**FR-BOOK-002:** Customer acceptance shall not automatically confirm a reservation.
+
+**FR-BOOK-003:** Booking requests shall enter a Pending Review status.
+
+**FR-BOOK-004:** Authorised staff shall review booking requests.
+
+**FR-BOOK-005:** Staff shall approve or reject booking requests.
+
+**FR-BOOK-006:** Rejected requests shall require a recorded reason.
+
+**FR-BOOK-007:** Customers shall receive booking status notifications.
+
+**FR-BOOK-008:** The system shall recheck vehicle availability before approval.
+
+**FR-BOOK-009:** The system shall prevent overlapping confirmed bookings for the same vehicle.
+
+**FR-BOOK-010:** Maintenance blocks shall be included in availability calculations.
+
+**FR-BOOK-011:** The system shall support booking extensions.
+
+**FR-BOOK-012:** The system shall support booking cancellations.
+
+**FR-BOOK-013:** The system shall support vehicle reassignment where authorised.
+
+**FR-BOOK-014:** The system shall maintain booking status history.
+
+**FR-BOOK-015:** The system shall support configurable quotation expiry.
+
+**FR-BOOK-016:** The system shall support different collection and return branches.
+
+**FR-BOOK-017:** The system may support configurable automatic approval exceptions for trusted corporate customers, where explicitly authorised.
+
+### Confirmed booking lifecycle
+
+Quotation prepared → Customer accepts → Booking request created → Staff review → Approval or rejection → Rental agreement → Handover → Active rental → Return → Final settlement.
+
+Any trusted-corporate automatic approval exception must still enforce availability and mandatory operational checks.
+
+## 5.8 Fuel Management
+
+**FR-FUEL-001:** The system shall support different fuel arrangements by customer, booking or assignment.
+
+**FR-FUEL-002:** Fuel arrangements shall include:
+- Customer provides fuel.
+- Murheso provides fuel and charges the customer.
+- Fuel included in rental price.
+- Special negotiated fuel arrangements.
+
+**FR-FUEL-003:** Fuel levels shall be recorded at vehicle handover and return.
+
+**FR-FUEL-004:** The system shall support fuel-related charges where applicable.
+
+**FR-FUEL-005:** Fuel arrangements shall appear on quotations and rental agreements.
+
+## 5.9 Security Deposit Management
+
+**FR-DEPOSIT-001:** The system shall support fixed deposits by vehicle or category.
+
+**FR-DEPOSIT-002:** The system shall support percentage-based deposits.
+
+**FR-DEPOSIT-003:** The system shall support customer-specific and assignment-specific deposits.
+
+**FR-DEPOSIT-004:** The system shall support authorised deposit waivers.
+
+**FR-DEPOSIT-005:** The system shall record deposits required and received.
+
+**FR-DEPOSIT-006:** The system shall support partial deposit payments.
+
+**FR-DEPOSIT-007:** The system shall track deposit deductions.
+
+**FR-DEPOSIT-008:** The system shall track refunds and outstanding refund balances.
+
+**FR-DEPOSIT-009:** Deposit changes and waivers shall be audited.
+
+## 5.10 Rental Agreement Management
+
+**FR-AGREE-001:** The system shall generate rental agreements from approved bookings.
+
+**FR-AGREE-002:** Agreements shall include customer, vehicle, rental dates, charges, fuel arrangements and applicable terms.
+
+**FR-AGREE-003:** The system shall support physical signatures.
+
+**FR-AGREE-004:** The system shall support electronic signatures through the customer portal.
+
+**FR-AGREE-005:** Physically signed agreements shall be uploadable as scanned copies.
+
+**FR-AGREE-006:** The system shall retain agreement versions and signed copies.
+
+**FR-AGREE-007:** The system shall record signature dates and relevant acknowledgement details.
+
+**FR-AGREE-008:** Agreements shall be printable and downloadable.
+
+## 5.11 Vehicle Handover and Return Inspections
+
+**FR-INSPECT-001:** The system shall require a digital inspection at vehicle handover.
+
+**FR-INSPECT-002:** The system shall require a digital inspection at vehicle return.
+
+**FR-INSPECT-003:** Inspection records shall include mileage.
+
+**FR-INSPECT-004:** Inspection records shall include fuel levels.
+
+**FR-INSPECT-005:** Inspection records shall include vehicle condition.
+
+**FR-INSPECT-006:** The system shall support photographs of vehicle damage.
+
+**FR-INSPECT-007:** The system shall record vehicle accessories and equipment.
+
+**FR-INSPECT-008:** The system shall support customer and staff acknowledgement.
+
+**FR-INSPECT-009:** The system shall compare handover and return inspection records.
+
+**FR-INSPECT-010:** New damage and missing accessories shall be highlighted.
+
+**FR-INSPECT-011:** Authorised staff shall be able to record additional charges arising from inspections.
+
+**FR-INSPECT-012:** Submitted inspection records shall not be silently altered.
+
+**FR-INSPECT-013:** Inspection reports shall be printable.
+
+## 5.12 Driver and Trip Management
+
+**FR-DRIVER-001:** The system shall support directly employed drivers.
+
+**FR-DRIVER-002:** The system shall support temporary and contracted drivers.
+
+**FR-DRIVER-003:** Staff shall be able to assign drivers to bookings and trips.
+
+**FR-DRIVER-004:** Driver profiles shall contain relevant personal and employment information.
+
+**FR-DRIVER-005:** The system shall store driving licence details and expiry dates.
+
+**FR-DRIVER-006:** The system shall store other required driver documents.
+
+**FR-DRIVER-007:** The system shall track driver availability.
+
+**FR-DRIVER-008:** The system shall maintain trip and assignment history.
+
+**FR-DRIVER-009:** The system shall record driver allowances, expenses and payments.
+
+**FR-DRIVER-010:** The system shall issue document expiry reminders.
+
+**FR-DRIVER-011:** Unavailable drivers shall not be assignable to new trips without an authorised override.
+
+## 5.13 Invoicing and Receipt Management
+
+**FR-FIN-001:** The system shall generate invoices from approved quotations while retaining links to the original quotation and booking.
+
+**FR-FIN-002:** The system shall support staged invoicing.
+
+**FR-FIN-003:** The system shall support deposit or advance invoices after booking approval.
+
+**FR-FIN-004:** The system shall support rental invoices before vehicle handover.
+
+**FR-FIN-005:** The system shall support final invoices after vehicle return and adjustments.
+
+**FR-FIN-006:** The system shall support partial payments.
+
+**FR-FIN-007:** The system shall generate receipts against verified payments received.
+
+**FR-FIN-008:** Multiple receipts shall be supported against one invoice.
+
+**FR-FIN-009:** Receipts shall reflect the actual amount received.
+
+**FR-FIN-010:** The system shall maintain invoice balances and payment status.
+
+**FR-FIN-011:** The system shall support refunds and adjustments with appropriate permissions.
+
+**FR-FIN-012:** The system shall maintain document relationships between quotations, bookings, invoices, payments and receipts.
+
+### Confirmed document lifecycle — BV-008
+
+Quotation → Customer acceptance → Booking request → Staff approval → Invoice at appropriate stage → Payment → Receipt.
+
+A receipt must never be generated simply because an invoice exists. It must correspond to a recorded and verified payment.
+
+## 5.14 A4 Document Generation and Printing
+
+**FR-DOC-001:** Quotations shall be generated in A4 format.
+
+**FR-DOC-002:** Invoices shall be generated in A4 format.
+
+**FR-DOC-003:** Receipts shall be generated in A4 format.
+
+**FR-DOC-004:** Documents shall support browser printing.
+
+**FR-DOC-005:** Documents shall support PDF generation and download.
+
+**FR-DOC-006:** Documents shall use consistent Murheso branding.
+
+**FR-DOC-007:** Documents shall include unique document numbers and relevant dates.
+
+**FR-DOC-008:** Documents shall display relevant customer, vehicle, rental and financial information.
+
+**FR-DOC-009:** Documents shall include appropriate terms, company information and signature areas.
+
+**FR-DOC-010:** Printed documents shall be readable and professionally formatted.
+
+### Company contact information
+
+The following contact details have been supplied for use across the public website and business documents:
+
+- Telephone: +265 999 467 636
+- Telephone: +265 884 002 240
+- Email: info@murhesocarrental.com
+
+These details shall be editable through system settings.
+
+## 5.15 Payment Management and PayChangu Integration
+
+**FR-PAY-001:** The system shall integrate with PayChangu for online payment processing.
+
+**FR-PAY-002:** Customers shall be able to initiate payments through the customer portal.
+
+**FR-PAY-003:** The backend shall create payment requests.
+
+**FR-PAY-004:** The system shall verify payment status with the payment provider.
+
+**FR-PAY-005:** Payment notifications and callbacks shall be securely verified.
+
+**FR-PAY-006:** Duplicate payment processing shall be prevented.
+
+**FR-PAY-007:** The system shall match payment references, amounts and currency.
+
+**FR-PAY-008:** PayChangu credentials shall be stored securely on the backend.
+
+**FR-PAY-009:** The system shall maintain transaction and reconciliation records.
+
+**FR-PAY-010:** The system shall support offline payment recording.
+
+**FR-PAY-011:** Offline payments shall be recorded by authorised staff.
+
+**FR-PAY-012:** Offline payment methods shall include:
+- Cash.
+- Bank transfer.
+- Bank deposit.
+- Airtel Money paid directly to Murheso.
+- TNM Mpamba paid directly to Murheso.
+- Cheques.
+- Other configurable payment methods.
+
+**FR-PAY-013:** Payment records shall support transaction references and supporting evidence.
+
+**FR-PAY-014:** The system shall allocate payments to appropriate invoices, bookings and deposits.
+
+**FR-PAY-015:** The system shall support payment reconciliation and outstanding balance reporting.
+
+## 5.16 Maintenance Management
+
+**FR-MAINT-001:** The system shall support scheduled maintenance.
+
+**FR-MAINT-002:** Scheduled maintenance shall be based on dates, mileage or service intervals.
+
+**FR-MAINT-003:** The system shall support unscheduled maintenance.
+
+**FR-MAINT-004:** Unscheduled maintenance shall include breakdowns, repairs, accidents and unexpected faults.
+
+**FR-MAINT-005:** The system shall maintain vehicle maintenance histories.
+
+**FR-MAINT-006:** The system shall record maintenance costs and supporting documents.
+
+**FR-MAINT-007:** Vehicles undergoing maintenance shall automatically become unavailable for new bookings.
+
+**FR-MAINT-008:** Maintenance periods shall appear in the fleet availability calendar.
+
+**FR-MAINT-009:** Only authorised staff shall clear vehicles for rental after maintenance.
+
+**FR-MAINT-010:** The system shall generate maintenance reminders and reports.
+
+## 5.17 Expense and Operational Cost Management
+
+**FR-EXP-001:** The system shall support configurable expense categories.
+
+**FR-EXP-002:** The system shall record vehicle fuel expenses.
+
+**FR-EXP-003:** The system shall record vehicle maintenance and repair expenses.
+
+**FR-EXP-004:** The system shall record driver allowances and trip expenses.
+
+**FR-EXP-005:** The system shall record insurance, licence and road tax expenses.
+
+**FR-EXP-006:** The system shall record office and administrative expenses.
+
+**FR-EXP-007:** The system shall support staff salaries and employee-related costs, with appropriate access restrictions.
+
+**FR-EXP-008:** The system shall record vehicle purchases and asset-related costs separately from ordinary operating expenses.
+
+**FR-EXP-009:** The system shall support miscellaneous expenses.
+
+**FR-EXP-010:** Expense records shall include date, amount, supplier, description and payment information.
+
+**FR-EXP-011:** The system shall support receipts and supporting document attachments.
+
+**FR-EXP-012:** Expenses shall be linkable to vehicles, bookings, trips, branches or departments.
+
+**FR-EXP-013:** The system shall support expense submission, review and approval.
+
+**FR-EXP-014:** The system shall track paid, unpaid and partially paid expenses.
+
+**FR-EXP-015:** The system shall generate expense reports.
+
+## 5.18 Branch Management
+
+**FR-BRANCH-001:** The system shall support multiple branches and operational locations.
+
+**FR-BRANCH-002:** Administrators shall create, edit, activate and deactivate branches.
+
+**FR-BRANCH-003:** Vehicles shall be allocated to branches.
+
+**FR-BRANCH-004:** Vehicles shall be transferable between branches.
+
+**FR-BRANCH-005:** Staff and drivers shall be assignable to branches.
+
+**FR-BRANCH-006:** Bookings shall retain their relevant branch associations.
+
+**FR-BRANCH-007:** The system shall support vehicle collection and return at different branches.
+
+**FR-BRANCH-008:** Expenses shall be attributable to branches.
+
+**FR-BRANCH-009:** Branch-specific performance reports shall be available.
+
+**FR-BRANCH-010:** Authorised head-office users shall have consolidated company-wide visibility.
+
+**FR-BRANCH-011:** Branch users shall have access restricted according to their assigned permissions.
+
+## 5.19 Inventory and Accessories Management
+
+**FR-INV-001:** The system shall provide a separate Inventory & Accessories module independent of the main vehicle fleet module.
+
+**FR-INV-002:** The system shall register rentable equipment and accessories.
+
+**FR-INV-003:** Each inventory item shall support a unique internal code.
+
+**FR-INV-004:** The system shall track stock quantities and availability.
+
+**FR-INV-005:** Inventory shall be allocated to bookings and vehicles.
+
+**FR-INV-006:** The system shall support configurable rental charges.
+
+**FR-INV-007:** The system shall record handover and return condition.
+
+**FR-INV-008:** The system shall track damaged, lost and missing items.
+
+**FR-INV-009:** The system shall record purchases, repairs and replacements.
+
+**FR-INV-010:** The system shall support branch-level inventory management.
+
+**FR-INV-011:** Inventory charges shall integrate with quotations, invoices and receipts.
+
+**FR-INV-012:** The system shall generate inventory reports.
+
+## 5.20 Notification Management
+
+**FR-NOTIFY-001:** The system shall support email notifications.
+
+**FR-NOTIFY-002:** The system shall support SMS notifications.
+
+**FR-NOTIFY-003:** The system shall support WhatsApp Business notifications through an approved integration.
+
+**FR-NOTIFY-004:** The system shall support in-system notifications.
+
+**FR-NOTIFY-005:** Administrators shall manage notification templates.
+
+**FR-NOTIFY-006:** Customers shall manage eligible notification preferences.
+
+**FR-NOTIFY-007:** The system shall log notification delivery attempts and failures.
+
+**FR-NOTIFY-008:** The system should support retries for failed notifications.
+
+**FR-NOTIFY-009:** Critical operational alerts shall follow configured mandatory notification rules.
+
+### Notification events
+
+- Quotation updates.
+- Booking approvals and rejections.
+- Payment confirmations.
+- Upcoming vehicle returns.
+- Overdue rentals.
+- Maintenance reminders.
+- Expiring licences and documents.
+
+## 5.21 Reporting and Business Analytics
+
+**FR-REPORT-001:** The system shall provide revenue reports by day, week, month and year.
+
+**FR-REPORT-002:** The system shall provide expense and profitability reports.
+
+**FR-REPORT-003:** The system shall provide vehicle utilisation and availability reports.
+
+**FR-REPORT-004:** The system shall identify frequently rented vehicles.
+
+**FR-REPORT-005:** The system shall provide customer and corporate account performance reports.
+
+**FR-REPORT-006:** The system shall report outstanding invoices and overdue payments.
+
+**FR-REPORT-007:** The system shall report booking cancellations and rejected requests.
+
+**FR-REPORT-008:** The system shall report maintenance costs and vehicle downtime.
+
+**FR-REPORT-009:** The system shall provide driver performance and trip statistics.
+
+**FR-REPORT-010:** The system shall provide fleet performance and return-on-investment reporting.
+
+**FR-REPORT-011:** Reports shall support date and category filters.
+
+**FR-REPORT-012:** Reports shall support branch-level and consolidated views.
+
+**FR-REPORT-013:** Reports shall be exportable to Excel and PDF.
+
+**FR-REPORT-014:** Reports shall support professional printing.
+
+**FR-REPORT-015:** Sensitive reports shall respect user permissions.
+
+## 5.22 Public Website and Customer Portal
+
+**FR-WEB-001:** The public website shall display company information and services.
+
+**FR-WEB-002:** The website shall display available fleet information.
+
+**FR-WEB-003:** Visitors shall be able to submit enquiries.
+
+**FR-WEB-004:** Visitors shall be able to request quotations.
+
+**FR-WEB-005:** The website shall support responsive desktop and mobile layouts.
+
+**FR-PORTAL-001:** Customers shall be able to access their profiles securely.
+
+**FR-PORTAL-002:** Customers shall be able to view quotations.
+
+**FR-PORTAL-003:** Customers shall be able to accept or decline quotations.
+
+**FR-PORTAL-004:** Customers shall be able to track booking requests.
+
+**FR-PORTAL-005:** Customers shall be able to view invoices and receipts.
+
+**FR-PORTAL-006:** Customers shall be able to initiate online payments.
+
+**FR-PORTAL-007:** Customers shall be able to access and sign rental agreements electronically.
+
+**FR-PORTAL-008:** Customers shall be able to download relevant documents.
+
+## 5.23 Audit Logs and System Settings
+
+**FR-AUDIT-001:** The system shall record important business and administrative activities.
+
+**FR-AUDIT-002:** Audit records shall include user, action, date and affected record.
+
+**FR-AUDIT-003:** Financial adjustments shall be traceable.
+
+**FR-AUDIT-004:** Booking approvals and rejections shall be traceable.
+
+**FR-AUDIT-005:** Changes to quotations, invoices and agreements shall be traceable.
+
+**FR-SET-001:** Administrators shall manage company settings.
+
+**FR-SET-002:** Administrators shall manage branch settings.
+
+**FR-SET-003:** Administrators shall manage pricing configuration.
+
+**FR-SET-004:** Administrators shall manage document templates.
+
+**FR-SET-005:** Administrators shall manage notification settings.
+
+**FR-SET-006:** Administrators shall manage approved payment methods and integrations.
+
+# 6. Consolidated Business Decisions
+
+The following decisions have been confirmed during business requirements discussions.
+
+| Decision | Confirmed requirement | Status |
+|---|---|---|
+| BV-001 | Configurable daily, weekly and monthly rental pricing | Confirmed |
+| BV-002 | Inclusive pickup and return date counting | Confirmed |
+| BV-003 | Destination- and total-planned-distance-based travel charges | Confirmed |
+| BV-004 | Flexible fuel arrangements by customer or assignment | Confirmed |
+| BV-005 | Flexible security deposit arrangements | Confirmed |
+| BV-006 | PayChangu online payment integration | Confirmed |
+| BV-007 | Support online and offline payments | Confirmed |
+| BV-008 | Staged invoicing, quotation-to-invoice conversion and payment-based receipts | Confirmed |
+| BV-009 | Physical and electronic rental agreement signatures | Confirmed |
+| BV-010 | Mandatory digital handover and return inspections | Confirmed |
+| BV-011 | Scheduled and unscheduled maintenance | Confirmed |
+| BV-012 | Comprehensive driver management | Confirmed |
+| BV-013 | Dedicated corporate customer management | Confirmed |
+| BV-014 | Email, SMS, WhatsApp and in-system notifications | Confirmed |
+| BV-015 | Comprehensive expense management | Confirmed |
+| BV-016 | All ten reporting and analytics areas | Confirmed |
+| BV-017 | Multi-branch operations with central oversight | Confirmed |
+| BV-018 | Separate inventory and accessories module | Confirmed |
+
+# 7. Business Rules
+
+**BR-001:** Customer quotation acceptance creates a booking request, not a confirmed reservation.
+
+**BR-002:** Staff approval is required before a normal booking becomes confirmed.
+
+**BR-003:** Booking availability must be checked again before approval.
+
+**BR-004:** The system must prevent overlapping confirmed bookings for the same vehicle.
+
+**BR-005:** Rejected booking requests must have a recorded reason.
+
+**BR-006:** Trusted-corporate approval exceptions may be configurable but cannot bypass availability or mandatory operational checks.
+
+**BR-007:** Rental duration uses inclusive calendar-day counting.
+
+**BR-008:** Weekly and monthly rental prices must use explicitly configured package rates.
+
+**BR-009:** Travel charges use the total planned journey.
+
+**BR-010:** Fuel arrangements are configurable per customer or assignment.
+
+**BR-011:** Security deposits are configurable and may be waived only with appropriate authority.
+
+**BR-012:** Invoices retain traceability to their originating quotations and bookings.
+
+**BR-013:** Receipts represent actual payments received.
+
+**BR-014:** Vehicle inspections are mandatory at handover and return.
+
+**BR-015:** Vehicles undergoing maintenance are unavailable for booking.
+
+**BR-016:** Branch-specific transactions retain their branch association.
+
+**BR-017:** Corporate users cannot access another organisation's private records.
+
+**BR-018:** Vehicle purchases and asset-related costs are distinguished from ordinary operating expenses.
+
+**BR-019:** Important financial and operational changes must be auditable.
+
+# 8. Non-Functional Requirements
+
+## 8.1 Security
+
+- Secure authentication.
+- Server-side permission enforcement.
+- Encrypted communications using HTTPS.
+- Secure password storage.
+- Secure payment integration.
+- Protected document storage.
+- Audit logging.
+- Protection against common web application vulnerabilities.
+
+## 8.2 Performance
+
+- Responsive interface.
+- Efficient database queries.
+- Pagination for large datasets.
+- Optimised image and document delivery.
+- Efficient reporting and filtering.
+
+## 8.3 Reliability
+
+- Reliable transaction processing.
+- Prevention of duplicate payment processing.
+- Consistent booking and availability records.
+- Automated backups.
+- Tested restoration procedures.
+
+## 8.4 Maintainability
+
+- Modular application architecture.
+- Reusable frontend components.
+- Clear separation between frontend and backend.
+- Documented APIs.
+- Automated testing.
+- Version-controlled source code.
+
+## 8.5 Scalability
+
+The architecture shall support:
+- Additional branches.
+- Additional vehicles.
+- More customers and corporate accounts.
+- Increased transaction volumes.
+- Additional integrations.
+
+## 8.6 Usability
+
+- Responsive design.
+- Clear navigation.
+- Consistent interface components.
+- Appropriate validation messages.
+- Accessible forms and controls.
+- Professional business documents.
+
+## 8.7 Data Protection
+
+The system shall be designed with appropriate privacy and data protection controls, taking account of applicable Malawi legislation, including the Data Protection Act 2024.
+
+Specific legal compliance requirements must be validated before production approval.
+
+# 9. Proposed Technical Architecture
+
+The following is the recommended implementation architecture, subject to technical validation.
+
+| Layer | Proposed technology |
+|---|---|
+| Frontend | React 19 + TypeScript + Vite |
+| UI | Tailwind CSS and reusable components |
+| Backend | NestJS + Node.js |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| API | REST API |
+| File storage | Private S3-compatible storage |
+| Authentication | Backend-managed authentication |
+| Payments | PayChangu |
+| Deployment | Docker-compatible independent hosting |
+| Source control | User-owned GitHub repository |
+
+## 9.1 Architectural approach
+
+Use a **modular monolith** initially.
+
+The application should have distinct business modules without unnecessarily introducing microservices.
+
+## 9.2 Production independence
+
+The production system must not depend on Google AI Studio or Gemini.
+
+Google AI Studio may be used as a development assistant, but production application functionality must remain independent of it.
+
+The application must not require:
+- Google authentication.
+- Firebase Authentication.
+- Firestore.
+- Google Drive as primary document storage.
+- Gemini API calls for core business operations.
+- Google Cloud hosting.
+
+## 9.3 Core architectural principles
+
+- All important business rules must be enforced by the backend.
+- Pricing calculations must be performed server-side.
+- Booking availability must be enforced by the backend and database.
+- Payment verification must be server-side.
+- Sensitive documents must use controlled access.
+- Every important business transaction must retain traceability.
+
+# 10. Data Requirements
+
+The database design should include, at minimum, entities for:
+
+1. Users.
+2. Roles.
+3. Permissions.
+4. Branches.
+5. Customers.
+6. Organisations.
+7. Corporate contacts.
+8. Corporate authorised users.
+9. Vehicles.
+10. Vehicle categories.
+11. Vehicle rates.
+12. Pricing rules.
+13. Travel routes and destinations.
+14. Quotations.
+15. Quotation line items.
+16. Booking requests.
+17. Bookings.
+18. Rental agreements.
+19. Signatures.
+20. Inspections.
+21. Inspection photographs.
+22. Drivers.
+23. Driver documents.
+24. Trips.
+25. Invoices.
+26. Invoice line items.
+27. Payments.
+28. Receipts.
+29. Deposits.
+30. Refunds.
+31. Maintenance records.
+32. Expenses.
+33. Expense approvals.
+34. Inventory items.
+35. Inventory allocations.
+36. Notifications.
+37. Audit logs.
+38. Document records.
+
+The database must support relationships between quotations, bookings, invoices, payments and receipts.
+
+# 11. Acceptance Criteria
+
+The system shall not be considered ready for production until the following are demonstrated.
+
+## 11.1 Booking
+
+- Customer acceptance creates a pending booking request.
+- Staff approval is required for normal confirmation.
+- Rejected requests retain rejection reasons.
+- Double bookings are prevented.
+- Maintenance blocks affect availability.
+
+## 11.2 Pricing
+
+- Different rental periods can be configured.
+- Inclusive rental-day calculations work correctly.
+- Distance-based travel charges are calculated from the planned journey.
+- Customer-specific pricing is supported.
+
+## 11.3 Finance
+
+- Invoices can be generated from quotations.
+- Staged invoicing is supported.
+- PayChangu payments are securely verified.
+- Offline payments can be recorded.
+- Receipts correspond to actual payments.
+- Partial payments and outstanding balances are supported.
+
+## 11.4 Operations
+
+- Handover and return inspections are mandatory.
+- Vehicle maintenance blocks availability.
+- Driver assignments are tracked.
+- Accessories can be allocated and returned.
+
+## 11.5 Management
+
+- Branches operate under central oversight.
+- Corporate accounts have appropriate access restrictions.
+- Reports are available in Excel and PDF.
+- Audit records are maintained.
+
+## 11.6 Documents
+
+- Quotations, invoices and receipts print correctly on A4 paper.
+- Rental agreements support physical and electronic signatures.
+- Documents preserve their historical records.
+
+# 12. Outstanding Business Validation
+
+The 18 decisions above are confirmed. However, the following implementation details still need to be established before final production configuration.
+
+| Ref | Outstanding detail |
+|---|---|
+| P-001 | Actual vehicle rental rates and enabled rental periods |
+| P-002 | Travel kilometre rates, destination zones and minimum charges |
+| P-003 | Mapping or distance-calculation provider |
+| P-004 | Cross-border pricing and approval requirements |
+| P-005 | Security deposit amounts and approval limits |
+| P-006 | PayChangu merchant credentials and live payment testing |
+| P-007 | Payment currency and applicable accounting configuration |
+| P-008 | Invoice numbering and document numbering conventions |
+| P-009 | Corporate credit approval limits and payment terms |
+| P-010 | Electronic signature method and legal acceptance requirements |
+| P-011 | WhatsApp Business provider and SMS provider |
+| P-012 | Actual branch list and branch operating arrangements |
+| P-013 | Vehicle categories and final fleet information |
+| P-014 | Inventory categories and accessory pricing |
+| P-015 | Staff hierarchy and final permission matrix |
+| P-016 | Expense approval limits and financial controls |
+| P-017 | Backup, retention and document-storage policies |
+| P-018 | Applicable Malawi tax, invoicing and regulatory requirements |
+
+These are pending configuration or validation matters, not reasons to discard the agreed requirements.
+
+# 13. Proposed Implementation Phases
+
+Development should proceed incrementally.
+
+## Phase 1 — Foundation
+
+- Review and preserve the existing frontend prototype.
+- Establish the backend application.
+- Configure PostgreSQL and Prisma.
+- Implement authentication and permissions.
+- Establish branch and company settings.
+- Establish common document and audit infrastructure.
+
+## Phase 2 — Core Rental Operations
+
+- Vehicle management.
+- Customer management.
+- Pricing engine.
+- Quotations.
+- Booking requests and approval.
+- Availability calendar.
+
+## Phase 3 — Rental Execution
+
+- Rental agreements.
+- Physical and electronic signatures.
+- Handover inspections.
+- Return inspections.
+- Driver management.
+- Trip management.
+- Fuel and security deposit controls.
+
+## Phase 4 — Finance
+
+- Invoice generation.
+- Staged invoicing.
+- Payment records.
+- PayChangu integration.
+- Offline payment recording.
+- Receipts.
+- Refunds and reconciliation.
+
+## Phase 5 — Fleet and Business Operations
+
+- Maintenance.
+- Expenses.
+- Inventory and accessories.
+- Corporate accounts.
+- Multi-branch controls.
+
+## Phase 6 — Customer Experience
+
+- Customer portal.
+- Public website.
+- Notifications.
+- Customer document access.
+
+## Phase 7 — Management Intelligence
+
+- Reporting and analytics.
+- Excel and PDF exports.
+- Management dashboards.
+- Branch performance reports.
+
+## Phase 8 — Production Readiness
+
+- Security testing.
+- Functional testing.
+- Payment integration testing.
+- Backup and recovery testing.
+- User acceptance testing.
+- Deployment and staff training.
+
+# 14. Change Control and Approval
+
+This SRS v0.2 is the updated working requirements baseline.
+
+Changes to confirmed business rules should be documented and approved before implementation.
+
+The system should be developed against this requirements baseline, with unresolved details clearly identified rather than replaced by assumptions.
+
+**Document owner:** Murheso Car Rental  
+**Product:** Murheso Fleet & Rental Management System  
+**Version:** 0.2  
+**Status:** Working draft pending business review and approval.
